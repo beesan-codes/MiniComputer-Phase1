@@ -1,5 +1,6 @@
 package minicomputer;
-
+import java.util.ArrayList;
+import java.util.List;
 public class Computer {
 
     private String name;
@@ -7,7 +8,7 @@ public class Computer {
     private RAM ram;
     private Storage storage;
     private boolean poweredOn;
-
+private List<Connectable> peripherals;
     public Computer(String name, CPU cpu, RAM ram, Storage storage) {
 
         if (name == null || name.equals("")) {
@@ -39,6 +40,7 @@ public class Computer {
         }
 
         this.poweredOn = false;
+        this.peripherals = new ArrayList<>();
     }
 
     public String getName() {
@@ -118,7 +120,70 @@ public class Computer {
     public boolean writeProgram(Program program) {
         return storage.write(program);
     }
+     public boolean connectPeripheral(Connectable device) {
+        if (device == null) {
+            return false;
+        }
 
+     
+        if (peripherals.contains(device) || device.isConnected()) {
+            return false;
+        }
+
+    
+        if (device.connect()) {
+            peripherals.add(device);
+            return true;
+        }
+
+        return false;
+    }
+     public boolean disconnectPeripheral(Connectable device) {
+        if (device == null || !peripherals.contains(device)) {
+            return false;
+        }
+
+        if (device.disconnect()) {
+            peripherals.remove(device);
+            return true;
+        }
+
+        return false;
+    }
+     // دالة إضافية مفيدة للمنيو: فصل الجهاز باستخدام اسمه (Device Name)
+    public boolean disconnectPeripheralByName(String deviceName) {
+        if (deviceName == null || deviceName.trim().isEmpty()) {
+            return false;
+        }
+
+        for (int i = 0; i < peripherals.size(); i++) {
+            Connectable device = peripherals.get(i);
+            if (device.getDeviceName().equalsIgnoreCase(deviceName.trim())) {
+                device.disconnect();
+                peripherals.remove(i);
+                return true;
+            }
+        }
+        return false;
+    }
+    // 5. عرض جميع الأجهزة الطرفية المتصلة حالياً
+    public void displayConnectedDevices() {
+        System.out.println("\n--- CONNECTED PERIPHERALS ---");
+        if (peripherals.isEmpty()) {
+            System.out.println("No peripheral devices connected.");
+            return;
+        }
+
+        for (int i = 0; i < peripherals.size(); i++) {
+            Connectable device = peripherals.get(i);
+            // استدعاء دوال الـ Interface بشكل Polymorphic
+            System.out.println((i + 1) + ". " + device.getDeviceName() 
+                    + " [" + device.getClass().getSimpleName() + "] - Connected: " + device.isConnected());
+            
+            // ملاحظة: إذا أضفت دالة displayInfo() للـ Connectable استدعها هنا مباشرة:
+            // device.displayInfo();
+        }
+    }
     public void displayPowerStatus() {
 
         if (poweredOn == true) {
@@ -143,5 +208,6 @@ public class Computer {
 
         System.out.println("\n--- STORAGE ---");
         storage.displaySpecs();
+        displayConnectedDevices();
     }
 }
