@@ -1,6 +1,8 @@
 package minicomputer;
+
 import java.util.ArrayList;
 import java.util.List;
+
 public class Computer {
 
     private String name;
@@ -8,7 +10,9 @@ public class Computer {
     private RAM ram;
     private Storage storage;
     private boolean poweredOn;
-private List<Connectable> peripherals;
+    private List<Connectable> peripherals;
+
+    // Constructor
     public Computer(String name, CPU cpu, RAM ram, Storage storage) {
 
         if (name == null || name.equals("")) {
@@ -43,6 +47,8 @@ private List<Connectable> peripherals;
         this.peripherals = new ArrayList<>();
     }
 
+    // ==================== Getters ====================
+
     public String getName() {
         return name;
     }
@@ -58,6 +64,13 @@ private List<Connectable> peripherals;
     public Storage getStorage() {
         return storage;
     }
+
+    // معرفة حالة تشغيل الكمبيوتر
+    public boolean isPoweredOn() {
+        return poweredOn;
+    }
+
+    // ==================== Power Operations ====================
 
     public boolean powerOn() {
 
@@ -79,7 +92,9 @@ private List<Connectable> peripherals;
         return true;
     }
 
-    // Replace CPU
+    // ==================== Hardware Upgrades ====================
+
+    // استبدال البروسيسور
     public boolean replaceCPU(CPU newCPU) {
 
         if (poweredOn == true || newCPU == null) {
@@ -90,7 +105,7 @@ private List<Connectable> peripherals;
         return true;
     }
 
-    // Replace RAM
+    // استبدال الرام
     public boolean replaceRAM(RAM newRAM) {
 
         if (poweredOn == true || newRAM == null) {
@@ -101,7 +116,7 @@ private List<Connectable> peripherals;
         return true;
     }
 
-    // Replace Storage
+    // استبدال وحدة التخزين
     public boolean replaceStorage(Storage newStorage) {
 
         if (poweredOn == true || newStorage == null) {
@@ -112,7 +127,8 @@ private List<Connectable> peripherals;
         return true;
     }
 
-    // Storage operations
+    // ==================== Storage Operations ====================
+
     public boolean readStorage(int numberOfInstructions) {
         return storage.read(numberOfInstructions);
     }
@@ -120,17 +136,20 @@ private List<Connectable> peripherals;
     public boolean writeProgram(Program program) {
         return storage.write(program);
     }
-     public boolean connectPeripheral(Connectable device) {
+
+    // ==================== Peripheral Devices ====================
+
+    // توصيل جهاز طرفي
+    public boolean connectPeripheral(Connectable device) {
+
         if (device == null) {
             return false;
         }
 
-     
         if (peripherals.contains(device) || device.isConnected()) {
             return false;
         }
 
-    
         if (device.connect()) {
             peripherals.add(device);
             return true;
@@ -138,7 +157,10 @@ private List<Connectable> peripherals;
 
         return false;
     }
-     public boolean disconnectPeripheral(Connectable device) {
+
+    // فصل جهاز طرفي
+    public boolean disconnectPeripheral(Connectable device) {
+
         if (device == null || !peripherals.contains(device)) {
             return false;
         }
@@ -150,40 +172,52 @@ private List<Connectable> peripherals;
 
         return false;
     }
-     // دالة إضافية مفيدة للمنيو: فصل الجهاز باستخدام اسمه (Device Name)
+
+    // فصل جهاز طرفي باستخدام اسمه
     public boolean disconnectPeripheralByName(String deviceName) {
+
         if (deviceName == null || deviceName.trim().isEmpty()) {
             return false;
         }
 
         for (int i = 0; i < peripherals.size(); i++) {
+
             Connectable device = peripherals.get(i);
+
             if (device.getDeviceName().equalsIgnoreCase(deviceName.trim())) {
+
                 device.disconnect();
                 peripherals.remove(i);
                 return true;
             }
         }
+
         return false;
     }
-    // 5. عرض جميع الأجهزة الطرفية المتصلة حالياً
+
+    // عرض جميع الأجهزة الطرفية المتصلة
     public void displayConnectedDevices() {
+
         System.out.println("\n--- CONNECTED PERIPHERALS ---");
+
         if (peripherals.isEmpty()) {
             System.out.println("No peripheral devices connected.");
             return;
         }
 
         for (int i = 0; i < peripherals.size(); i++) {
+
             Connectable device = peripherals.get(i);
-            // استدعاء دوال الـ Interface بشكل Polymorphic
-            System.out.println((i + 1) + ". " + device.getDeviceName() 
-                    + " [" + device.getClass().getSimpleName() + "] - Connected: " + device.isConnected());
-            
-            // ملاحظة: إذا أضفت دالة displayInfo() للـ Connectable استدعها هنا مباشرة:
-            // device.displayInfo();
+
+            System.out.println((i + 1) + ". " + device.getDeviceName()
+                    + " [" + device.getClass().getSimpleName()
+                    + "] - Connected: " + device.isConnected());
         }
     }
+
+    // ==================== Display Operations ====================
+
+    // عرض حالة تشغيل الكمبيوتر
     public void displayPowerStatus() {
 
         if (poweredOn == true) {
@@ -193,6 +227,7 @@ private List<Connectable> peripherals;
         }
     }
 
+    // عرض مواصفات الكمبيوتر
     public void displaySpecs() {
 
         System.out.println("===== COMPUTER SPECIFICATIONS =====");
@@ -208,6 +243,7 @@ private List<Connectable> peripherals;
 
         System.out.println("\n--- STORAGE ---");
         storage.displaySpecs();
+
         displayConnectedDevices();
     }
 }
