@@ -1,6 +1,6 @@
 package minicomputer;
 
-public class Storage {
+public abstract class Storage {
 
     private String deviceName;
     private int totalCapacity;
@@ -16,7 +16,7 @@ public class Storage {
         }
 
         if (totalCapacity <= 0) {
-            System.out.println("Invalid storage capacity. Using 1 GB.");
+            System.out.println("Invalid storage capacity. Using 1 instruction.");
             this.totalCapacity = 1;
         } else {
             this.totalCapacity = totalCapacity;
@@ -41,30 +41,36 @@ public class Storage {
         return totalCapacity - usedCapacity;
     }
 
-    public boolean storeData(int amount) {
+    public boolean storeData(int numberOfInstructions) {
 
-        if (amount <= 0 || amount > getAvailableCapacity()) {
+        if (numberOfInstructions <= 0 ||
+            numberOfInstructions > getAvailableCapacity()) {
             return false;
         }
 
-        usedCapacity += amount;
+        usedCapacity += numberOfInstructions;
         return true;
     }
 
-    public boolean removeData(int amount) {
+    public boolean removeData(int numberOfInstructions) {
 
-        if (amount <= 0 || amount > usedCapacity) {
+        if (numberOfInstructions <= 0 ||
+            numberOfInstructions > usedCapacity) {
             return false;
         }
 
-        usedCapacity -= amount;
+        usedCapacity -= numberOfInstructions;
         return true;
     }
+
+    public abstract boolean read(int numberOfInstructions);
+
+    public abstract boolean write(Program program);
 
     public void displaySpecs() {
         System.out.println("Storage Device: " + deviceName);
-        System.out.println("Total Capacity: " + totalCapacity + " GB");
-        System.out.println("Used Capacity: " + usedCapacity + " GB");
-        System.out.println("Available Capacity: " + getAvailableCapacity() + " GB");
+        System.out.println("Total Capacity: " + totalCapacity + " Instructions");
+        System.out.println("Used Capacity: " + usedCapacity + " Instructions");
+        System.out.println("Available Capacity: " + getAvailableCapacity() + " Instructions");
     }
 }

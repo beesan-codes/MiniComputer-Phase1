@@ -32,8 +32,8 @@ public class Computer {
         }
 
         if (storage == null) {
-            System.out.println("Storage is missing. Using 1 GB Storage.");
-            this.storage = new Storage("Default Storage", 1);
+            System.out.println("Storage is missing. Using Default HDD.");
+            this.storage = new HDD("Default HDD", 1);
         } else {
             this.storage = storage;
         }
@@ -75,6 +75,48 @@ public class Computer {
 
         poweredOn = false;
         return true;
+    }
+
+    // Replace CPU
+    public boolean replaceCPU(CPU newCPU) {
+
+        if (poweredOn == true || newCPU == null) {
+            return false;
+        }
+
+        this.cpu = newCPU;
+        return true;
+    }
+
+    // Replace RAM
+    public boolean replaceRAM(RAM newRAM) {
+
+        if (poweredOn == true || newRAM == null) {
+            return false;
+        }
+
+        this.ram = newRAM;
+        return true;
+    }
+
+    // Replace Storage
+    public boolean replaceStorage(Storage newStorage) {
+
+        if (poweredOn == true || newStorage == null) {
+            return false;
+        }
+
+        this.storage = newStorage;
+        return true;
+    }
+
+    // Storage operations
+    public boolean readStorage(int numberOfInstructions) {
+        return storage.read(numberOfInstructions);
+    }
+
+    public boolean writeProgram(Program program) {
+        return storage.write(program);
     }
 
     public void displayPowerStatus() {
