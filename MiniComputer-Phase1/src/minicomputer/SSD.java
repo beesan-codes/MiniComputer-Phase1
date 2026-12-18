@@ -36,7 +36,7 @@ public class SSD extends Storage {
             return false;
         }
 
-        if (storeData(program.getSize())) {
+        if (saveProgram(program)) {
 
             double simulatedTime =
                     program.getSize() / accessSpeed;
