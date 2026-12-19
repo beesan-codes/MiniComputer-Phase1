@@ -1,5 +1,7 @@
 package minicomputer;
 
+import java.util.InputMismatchException;
+
 import java.util.Scanner;
 
 public class MiniComputerPhase1 {
@@ -36,6 +38,7 @@ public class MiniComputerPhase1 {
             System.out.println("20. Disconnect Peripheral");
             System.out.println("21. Show Connected Devices");
             System.out.println("22. Read Instructions");
+            System.out.println("23. Run Program");
             System.out.println("0. Exit");
 
             System.out.print("Enter your choice: ");
@@ -47,7 +50,7 @@ public class MiniComputerPhase1 {
                 break;
             }
 
-            if (choice < 0 || choice > 22) {
+            if (choice < 0 || choice > 23) {
                 System.out.println("Invalid choice.");
                 continue;
             }
@@ -200,6 +203,14 @@ public class MiniComputerPhase1 {
 
                 case 12:
 
+                    System.out.print("Program Name: ");
+                    String programName = input.nextLine();
+
+                    if (programName.trim().isEmpty()) {
+                        System.out.println("Invalid program name.");
+                        break;
+                    }
+
                     System.out.print("Number of instructions: ");
                     int number = input.nextInt();
                     input.nextLine();
@@ -211,7 +222,7 @@ public class MiniComputerPhase1 {
                         break;
                     }
 
-                    Program program = new Program();
+                    Program program = new Program(programName);
 
                     for (int i = 0; i < number; i++) {
 
@@ -229,8 +240,8 @@ public class MiniComputerPhase1 {
                         int operand = input.nextInt();
                         input.nextLine();
 
-                        Instruction instruction =
-                                new Instruction(opcode, operand);
+                        Instruction instruction
+                                = new Instruction(opcode, operand);
 
                         program.addInstruction(instruction);
                     }
@@ -238,7 +249,7 @@ public class MiniComputerPhase1 {
                     if (computer.writeProgram(program)) {
                         System.out.println("Program written successfully.");
                     } else {
-                        System.out.println("Writing failed.");
+                        System.out.println("Writing failed. Check program name or storage capacity.");
                     }
 
                     break;
@@ -380,8 +391,8 @@ public class MiniComputerPhase1 {
                         break;
                     }
 
-                    Keyboard keyboard =
-                            new Keyboard(keyboardName, keyboardType, keys);
+                    Keyboard keyboard
+                            = new Keyboard(keyboardName, keyboardType, keys);
 
                     if (computer.connectPeripheral(keyboard)) {
                         System.out.println("Keyboard connected successfully.");
@@ -411,8 +422,8 @@ public class MiniComputerPhase1 {
                         break;
                     }
 
-                    Monitor monitor =
-                            new Monitor(monitorName, screenSize, resolution);
+                    Monitor monitor
+                            = new Monitor(monitorName, screenSize, resolution);
 
                     if (computer.connectPeripheral(monitor)) {
                         System.out.println("Monitor connected successfully.");
@@ -442,8 +453,8 @@ public class MiniComputerPhase1 {
                         break;
                     }
 
-                    Printer printer =
-                            new Printer(printerName, inkLevel, paperCount);
+                    Printer printer
+                            = new Printer(printerName, inkLevel, paperCount);
 
                     if (computer.connectPeripheral(printer)) {
                         System.out.println("Printer connected successfully.");
@@ -482,6 +493,39 @@ public class MiniComputerPhase1 {
                         System.out.println("Reading completed successfully.");
                     } else {
                         System.out.println("Reading failed.");
+                    }
+
+                    break;
+
+                case 23:
+
+                    System.out.print("Enter program name to run: ");
+                    String nameToRun = input.nextLine();
+
+                    try {
+
+                        computer.runProgram(nameToRun);
+
+                    } catch (ComputerPoweredOffException e) {
+
+                        System.out.println("Execution failed: " + e.getMessage());
+
+                    } catch (InsufficientMemoryException e) {
+
+                        System.out.println("Memory Error: " + e.getMessage());
+
+                    } catch (InvalidMemoryAddressException e) {
+
+                        System.out.println("Address Error: " + e.getMessage());
+
+                    } catch (InvalidInstructionException e) {
+
+                        System.out.println("Instruction Error: " + e.getMessage());
+
+                    } catch (ComputerException e) {
+
+                        System.out.println("Computer Error: " + e.getMessage());
+
                     }
 
                     break;
