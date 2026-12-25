@@ -48,7 +48,6 @@ public class Computer {
     }
 
     // ==================== Getters ====================
-
     public String getName() {
         return name;
     }
@@ -71,7 +70,6 @@ public class Computer {
     }
 
     // ==================== Power Operations ====================
-
     public boolean powerOn() {
 
         if (poweredOn == true) {
@@ -93,7 +91,6 @@ public class Computer {
     }
 
     // ==================== Hardware Upgrades ====================
-
     // استبدال البروسيسور
     public boolean replaceCPU(CPU newCPU) {
 
@@ -128,7 +125,6 @@ public class Computer {
     }
 
     // ==================== Storage Operations ====================
-
     public boolean readStorage(int numberOfInstructions) {
         return storage.read(numberOfInstructions);
     }
@@ -137,8 +133,56 @@ public class Computer {
         return storage.write(program);
     }
 
-    // ==================== Peripheral Devices ====================
+// ==================== Program Execution ====================
+    public void runProgram(String programName) throws ComputerException {
 
+        if (!poweredOn) {
+            throw new ComputerPoweredOffException(
+                    "Cannot execute program. Computer is turned off."
+            );
+        }
+
+        if (programName == null || programName.trim().isEmpty()) {
+            throw new ComputerException("Invalid program name.");
+        }
+
+        boolean programLoaded = false;
+
+        try {
+
+            // 1. Read the program from Storage
+            Program program = storage.readProgram(programName.trim());
+
+            if (program == null) {
+                throw new ComputerException(
+                        "Program not found or could not be read from Storage."
+                );
+            }
+
+            System.out.println("\nLoading program: " + program.getName());
+
+            // 2. Load the program into RAM
+            ram.loadProgram(program);
+            programLoaded = true;
+
+            System.out.println("Program loaded successfully into RAM.");
+
+            // 3. Execute the program using CPU
+            System.out.println("\nStarting CPU execution...");
+            cpu.executeProgram(ram);
+
+        } finally {
+
+            // 4. Clean RAM and reset CPU registers
+            if (programLoaded) {
+                ram.unloadProgram();
+            }
+
+            cpu.resetRegisters();
+        }
+    }
+
+    // ==================== Peripheral Devices ====================
     // توصيل جهاز طرفي
     public boolean connectPeripheral(Connectable device) {
 
@@ -216,7 +260,6 @@ public class Computer {
     }
 
     // ==================== Display Operations ====================
-
     // عرض حالة تشغيل الكمبيوتر
     public void displayPowerStatus() {
 

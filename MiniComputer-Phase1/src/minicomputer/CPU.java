@@ -10,7 +10,7 @@ public class CPU {
 
     public CPU(String model, int numberOfCores, double clockSpeed) {
 
-        if (model == null || model.equals("")) {
+        if (model == null || model.trim().isEmpty()) {
             System.out.println("Invalid CPU model. Using Default CPU.");
             this.model = "Default CPU";
         } else {
@@ -58,6 +58,82 @@ public class CPU {
     public void resetRegisters() {
         accumulator = 0;
         programCounter = 0;
+    }
+
+    // Execute program using Fetch, Decode and Execute
+    public void executeProgram(RAM ram) throws ComputerException {
+
+        if (ram == null) {
+            throw new ComputerException("RAM cannot be null");
+        }
+
+        boolean halted = false;
+
+        while (!halted) {
+
+            // 1. FETCH
+            Instruction instruction
+                    = ram.fetchInstruction(programCounter);
+
+            // Move to the next instruction
+            programCounter++;
+
+            // 2. DECODE
+            if (instruction == null || instruction.getOpcode() == null) {
+                throw new InvalidInstructionException("Invalid instruction");
+            }
+
+            String opcode = instruction.getOpcode()
+                    .trim().toUpperCase();
+
+            int operand = instruction.getOperand();
+
+            // 3. EXECUTE
+            switch (opcode) {
+
+                case "LOAD":
+                    accumulator = operand;
+                    break;
+
+                case "ADD":
+                    accumulator += operand;
+                    break;
+
+                case "SUB":
+                    accumulator -= operand;
+                    break;
+
+                case "DIV":
+
+                    if (operand == 0) {
+                        throw new ComputerException(
+                                "Cannot divide by zero"
+                        );
+                    }
+
+                    accumulator /= operand;
+                    break;
+
+                case "STORE":
+                    ram.writeData(operand, accumulator);
+                    break;
+                case "PRINT":
+                    System.out.println(
+                            "Accumulator = " + accumulator
+                    );
+                    break;
+
+                case "HALT":
+                    halted = true;
+                    System.out.println("Program execution finished.");
+                    break;
+
+                default:
+                    throw new InvalidInstructionException(
+                            "Unknown instruction: " + opcode
+                    );
+            }
+        }
     }
 
     public void displaySpecs() {
